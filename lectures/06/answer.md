@@ -14,8 +14,41 @@
 ## 宿題
 
 <!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
+### 基礎
+- 取り組んだレベル：基礎
+- やったこと：`app/mcp_server.py`に`server.tool()(tools.get_lecture_summary)`を追加
+- 結果：
+```
+uv run python -m app.mcp_agent --trace "講義の第２回について教えて"
+[server] glossary: コマンドで起動（uv run python -m app.mcp_server）
+[server] fetch: コマンドで起動（uvx mcp-server-fetch==2026.11.11 --no-readability-js）
+[server] aws: URL に接続（https://knowledge-mcp.global.api.aws）
+[model] gemini-3.5-flash-lite
+[tools] MCP サーバー（app/mcp_servers.json）
+AIエンジニアリング講座（AIE2026）の第2回についてご案内します。
 
-- 取り組んだレベル：基礎 / 実装 / 発展
+第2回では**「ファインチューニングとLoRA」**をテーマに、以下の内容を学びます。
+
+~略~
+
+--- trace ---
+[tool call]   glossary_get_lecture_summary({'lecture': 2})
+[tool return] glossary_get_lecture_summary -> # 第2回 ファインチューニングとLoRA
+
+## この回のねらい
+
+- 事前学習とファインチューニングの違い、ファインチューニングが向く場面と向かない場面を理解する
+- LoRAの考え方を理解し、Google Colab上で小さなモデルを…
+[usage] 入力 5,940 tokens / 出力 395 tokens / モデル応答 2 回
+```
+- 気づき・疑問：
+### 実装
+- 取り組んだレベル：実装
+- やったこと：
+- 結果：
+- 気づき・疑問：
+### 発展
+- 取り組んだレベル：発展
 - やったこと：
 - 結果：
 - 気づき・疑問：
