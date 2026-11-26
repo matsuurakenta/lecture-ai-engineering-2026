@@ -44,9 +44,42 @@ AIエンジニアリング講座（AIE2026）の第2回についてご案内し�
 - 気づき・疑問：
 ### 実装
 - 取り組んだレベル：実装
-- やったこと：
-- 結果：
-- 気づき・疑問：
+- やったこと：`make_quiz` を `app/mcp_server.py` で公開し、指定した回の用語がない場合は確認問題を作れない旨のメッセージを返すようにした。第2回と第99回のクイズを `--trace` 付きで依頼した。
+- 結果：  
+引数範囲内
+```
+uv run python -m app.mcp_agent --trace "講義の第２回のクイズ作って"
+[server] glossary: コマンドで起動（uv run python -m app.mcp_server）
+[server] fetch: コマンドで起動（uvx mcp-server-fetch==2026.11.11 --no-readability-js）
+[server] aws: URL に接続（https://knowledge-mcp.global.api.aws）
+[model] gemini-3.5-flash-lite
+[tools] MCP サーバー（app/mcp_servers.json）
+第2回の確認問題をお届けします！復習にぜひ挑戦してみてください。
+
+**【確認問題】**
+Q: 「過学習」の意味は？
+
+---
+~略~
+
+```
+引数範囲外
+```
+uv run python -m app.mcp_agent --trace "講義の第99回のクイズ作って"
+[server] glossary: コマンドで起動（uv run python -m app.mcp_server）
+[server] fetch: コマンドで起動（uvx mcp-server-fetch==2026.11.11 --no-readability-js）
+[server] aws: URL に接続（https://knowledge-mcp.global.api.aws）
+[model] gemini-3.5-flash-lite
+[tools] MCP サーバー（app/mcp_servers.json）
+第99回という回は用語集に登録されていないため、確認問題を作成することができません。
+
+講義の回番号を確認して、もう一度教えていただけますでしょうか？
+
+--- trace ---
+[tool call]   glossary_make_quiz({'lecture': 99})
+[tool return] glossary_make_quiz -> 第99回の用語が用語集にないため、確認問題を作れません。…
+[usage] 入力 5,613 tokens / 出力 53 tokens / モデル応答 2 回
+```
 ### 発展
 - 取り組んだレベル：発展
 - やったこと：
