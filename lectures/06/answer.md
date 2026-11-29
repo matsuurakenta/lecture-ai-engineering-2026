@@ -41,7 +41,7 @@ AIエンジニアリング講座（AIE2026）の第2回についてご案内し�
 - LoRAの考え方を理解し、Google Colab上で小さなモデルを…
 [usage] 入力 5,940 tokens / 出力 395 tokens / モデル応答 2 回
 ```
-- 気づき・疑問：
+
 ### 実装
 - 取り組んだレベル：実装
 - やったこと：`make_quiz` を `app/mcp_server.py` で公開し、指定した回の用語がない場合は確認問題を作れない旨のメッセージを返すようにした。第2回と第99回のクイズを `--trace` 付きで依頼した。
@@ -82,6 +82,29 @@ uv run python -m app.mcp_agent --trace "講義の第99回のクイズ作って"
 ```
 ### 発展
 - 取り組んだレベル：発展
-- やったこと：
+- やったこと：Codex の MCP サーバーの設定方法を公式ドキュメントで調べ、演習の `app/mcp_servers.json` と比較した。調査日：2026年11月26日。
 - 結果：
-- 気づき・疑問：
+    - 設定を書く場所：  
+`~/.codex/config.toml`：ユーザーの各プロジェクトに共通  
+`.codex/config.toml` プロジェクト内の左記ファイルはそのプロジェクト用
+Codex は TOML 形式の `config.toml` で設定する。
+
+    - コマンドで起動する例：
+  ```toml
+    [mcp_servers.glossary]
+    command = "uv"
+    args = ["run", "python", "-m", "app.mcp_server"]
+  ```
+
+    - URL に接続する例：
+
+  ```toml
+  [mcp_servers.aws]
+  url = "https://knowledge-mcp.global.api.aws"
+  ```
+    - 有効になる範囲：  
+    `config.toml`の記載場所次第。Codexすべてで有効にするか、プロジェクト単位で有効にするかを決められる。
+
+  参照：[Codex の MCP 設定](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)、[Codex の設定の基本](https://learn.chatgpt.com/docs/config-file/config-basic)、[OpenAI Docs MCP](https://developers.openai.com/learn/docs-mcp)。
+- 気づき・疑問：  
+演習は JSON の `mcpServers` にサーバーを記述し、Codex は TOML の `[mcp_servers.名前]` に記述する。どちらもコマンド起動には `command` と `args`、外部サーバーへの接続には `url` を使う。
