@@ -147,12 +147,12 @@ AIツール：`月額試算の計算`
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
-- 接続先と、使ったモデル：
-- API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
-- 観測した失敗と、その原因・修正の根拠：
-- 動作の結果（Lambda のログなど）：
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
+- 接続先と、使ったモデル：Google Gemini API の `POST https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent` に接続した。`terraform.tfvars` の `model_id` を `gemini-3.5-flash-lite` に変更し、Lambda の `MODEL_ID` に渡した。
+- API の仕様（認証・リクエストとレスポンスの形）：`x-goog-api-key` ヘッダーで認証し、JSON の `contents[].parts[].text` に発言、`generationConfig` に出力上限と温度、`systemInstruction` に関西弁の指示を渡した。会話履歴の `assistant` は Gemini に送るときに `model` に変換した。回答は `candidates[0].content.parts` のテキストを取り出し、画面向けには従来どおり `assistant` の履歴を返す。トークン数と終了理由は `usageMetadata` と `finishReason` から記録した。[Google の API リファレンス](https://ai.google.dev/api/generate-content)
+- API キーの渡し方：登録済みの AWS Secrets Manager `simplechat/gemini-api-key` を使った。Terraform はシークレットの ARN を取得して Lambda の `GEMINI_API_KEY_SECRET_ARN` に設定し、実行ロールにはこの1件への `secretsmanager:GetSecretValue` だけを追加した。Lambda は実行時に `SecretString` を読み、実行環境内でキャッシュする。キーの値はコード・Terraform の state・ログに記録していない。
+- 観測した失敗と、その原因・修正の根拠：チャット画面から「AWS Clouldfrontについて教えて」と送った1回目（2026-12-04 14:50:08 UTC）は Gemini API が HTTP 503 を返した。コードや設定を変えずに同じ質問を再送すると成功した。Google 側の詳細な原因は未確認。
+- 動作の結果（Lambda のログなど）：Terraform は `Plan: 1 to add, 1 to change, 0 to destroy.` で、IAM ポリシーを1件追加し Lambda を更新した。チャット画面から再送した CloudFront の質問（2026-12-04 14:50:28 UTC）は `gemini-3.5-flash-lite` で正常終了した。CloudWatch Logs で `finishReason: STOP`、入力29・出力380・合計409トークン、Lambda 実行時間2,809.80 ms（課金時間2,810 ms）を確認した。
+- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：Gemini を利用できる状態で保持しており、切り戻しは未実施。発展2に進むときは `model_id` を `us.amazon.nova-lite-v1:0` に戻し、Secrets Manager の読み取り権限が外れて Lambda が更新されることを plan で確認してから適用する。その後、ログの `Using model:` と回答を確認する。
 
 ### 発展2 の記録
 
